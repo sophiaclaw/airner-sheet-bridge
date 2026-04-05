@@ -14,7 +14,9 @@ let _tokenExpiry = 0;
 
 async function getToken() {
   if (_token && Date.now() < _tokenExpiry) return _token;
-  const sa = JSON.parse(process.env.GOOGLE_SA_JSON);
+  let saJson = process.env.GOOGLE_SA_JSON;
+  let sa;
+  try { sa = JSON.parse(saJson); if (typeof sa === 'string') sa = JSON.parse(sa); } catch(e) { throw new Error('SA JSON parse failed: '+e.message); }
   const now = Math.floor(Date.now() / 1000);
   const header = Buffer.from(JSON.stringify({alg:'RS256',typ:'JWT'})).toString('base64').replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
   const payload = Buffer.from(JSON.stringify({
